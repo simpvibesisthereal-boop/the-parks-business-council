@@ -282,10 +282,9 @@ async function realSignIn(role) {
   try {
     const profile = await login(email, password);
 
-    const allowedRoles = {
-      owner: ["website_owner", "head_of_management"],
-      staff: ["staff"],
-    };
+  const allowedRoles = {
+  staff: ["staff", "website_owner", "head_of_management"],
+};
 
     if (!allowedRoles[role].includes(profile.role)) {
       await logout();
