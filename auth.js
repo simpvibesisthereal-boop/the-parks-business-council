@@ -13,9 +13,13 @@ export const supabase = createClient(
 );
 
 // Sign in
-export async function login(email, password) {
+export async function login(identifier, password) {
+  const loginEmail = identifier.includes("@")
+    ? identifier.trim().toLowerCase()
+    : `${identifier.trim().toLowerCase()}@staff.parks.invalid`;
+
   const { data, error } = await supabase.auth.signInWithPassword({
-    email,
+    email: loginEmail,
     password
   });
 
@@ -23,7 +27,6 @@ export async function login(email, password) {
 
   return await getUserProfile(data.user.id);
 }
-
 // Get signed-in user's role
 export async function getUserProfile(userId) {
   const { data, error } = await supabase
