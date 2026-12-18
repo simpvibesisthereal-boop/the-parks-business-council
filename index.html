@@ -119,8 +119,13 @@
   <script src="supabase-config.js"></script>
 
   <script type="module">
-import { login, logout, supabase, getCurrentUser } from "./auth.js";
-const initialBusinesses=[
+import {
+  login,
+  logout,
+  supabase,
+  getCurrentUser,
+  createStaffAccount
+} from "./auth.js";const initialBusinesses=[
  {name:"Noodle Exchange",category:"Restaurant",desc:"Fresh noodles, flavorful bowls, drinks, and sweet treats.",icon:"🍜",score:"Featured"},
  {name:"PicsByNb",category:"Photography",desc:"Capturing moments, portraits, and special city events.",icon:"📸",score:"Featured"},
  {name:"The Parks Boutique",category:"Retail",desc:"A curated shopping destination for the city.",icon:"🛍️",score:"Featured"},
