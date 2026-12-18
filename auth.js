@@ -57,7 +57,28 @@ export async function logout() {
 }
 
 // Invite a staff member
-export async function inviteStaff(email) {
+export async function createStaffAccount(username, password) {
+  const profile = await getCurrentUser();
+
+  if (
+    !profile ||
+    !["website_owner", "head_of_management"].includes(profile.role)
+  ) {
+    throw new Error("You are not authorized to create staff accounts.");
+  }
+
+  const { data, error } = await supabase.functions.invoke(
+    "create-staff-account",
+    {
+      body: { username, password }
+    }
+  );
+
+  if (error) throw error;
+  if (data?.error) throw new Error(data.error);
+
+  return data;
+}
   const profile = await getCurrentUser();
 
   if (
