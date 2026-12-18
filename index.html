@@ -276,8 +276,7 @@ alert("Business listing updated successfully.");
 
 window.setStatus = setStatus;
 
-const modal=document.getElementById("loginModal");  renderStaff();
-}const modal=document.getElementById("loginModal");
+const modal = document.getElementById("loginModal");
 document.getElementById("loginBtn").onclick=()=>modal.classList.add("open");
 document.getElementById("closeModal").onclick=()=>modal.classList.remove("open");
 modal.addEventListener("click",e=>{if(e.target===modal)modal.classList.remove("open")});
