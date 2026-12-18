@@ -294,11 +294,7 @@ async function realSignIn(role) {
     message.textContent = "";
     modal.classList.remove("open");
 
-    if (profile.role === "staff") {
-      go("staff");
-    } else {
-      go("owner");
-    }
+   go("staff");
 
   } catch (error) {
     message.textContent = error.message || "Unable to sign in.";
