@@ -100,8 +100,8 @@
 <div class="panel" style="margin:12px 0;background:#0b1b30"><h3>♙ Business Owner Login</h3><label for="ownerLoginEmail">Owner username</label><input class="field" id="ownerLoginEmail" autocomplete="username" placeholder="owner@theparks.local"><label for="ownerLoginPass">Password</label><input class="field" id="ownerLoginPass" type="password" autocomplete="current-password" placeholder="Demo password"><button class="primary" id="ownerLoginBtn" style="margin-top:10px">Sign in as Business Owner</button></div>
 <div class="panel" style="margin:12px 0;background:#0b1b30"><h3>✥ Staff Login</h3><label for="staffLoginEmail">Staff username</label><input class="field" id="staffLoginEmail" autocomplete="username" placeholder="staff@theparks.local"><label for="staffLoginPass">Password</label><input class="field" id="staffLoginPass" type="password" autocomplete="current-password" placeholder="Demo password"><button class="primary" id="staffLoginBtn" style="margin-top:10px">Sign in as Staff</button></div>
 <div id="loginMessage" aria-live="polite"></div><p class="smallprint">Demo owner: owner@theparks.local / ParksOwnerDemo! · Demo staff: staff@theparks.local / ParksStaffDemo!<br>For a live launch, replace this demo with secure server-side authentication, password hashing, role permissions, and account recovery.</p></div></div>
-<script>
-const initialBusinesses=[
+<script type="module">const initialBusinesses=[
+  import { login, logout } from "./auth.js";
  {name:"Noodle Exchange",category:"Restaurant",desc:"Fresh noodles, flavorful bowls, drinks, and sweet treats.",icon:"🍜",score:"Featured"},
  {name:"PicsByNb",category:"Photography",desc:"Capturing moments, portraits, and special city events.",icon:"📸",score:"Featured"},
  {name:"The Parks Boutique",category:"Retail",desc:"A curated shopping destination for the city.",icon:"🛍️",score:"Featured"},
@@ -133,22 +133,50 @@ const modal=document.getElementById("loginModal");
 document.getElementById("loginBtn").onclick=()=>modal.classList.add("open");
 document.getElementById("closeModal").onclick=()=>modal.classList.remove("open");
 modal.addEventListener("click",e=>{if(e.target===modal)modal.classList.remove("open")});
-function demoSignIn(role){
- const email=document.getElementById(role+"LoginEmail").value.trim().toLowerCase();
- const pass=document.getElementById(role+"LoginPass").value;
- const expected=role==="owner"?["owner@theparks.local","ParksOwnerDemo!"]:["staff@theparks.local","ParksStaffDemo!"];
- if(email!==expected[0]||pass!==expected[1]){
-  document.getElementById("loginMessage").innerHTML='<div class="notice">That demo login does not match. Use the sample credentials shown below.</div>';return;
- }
- sessionStorage.setItem("parksDemoRole",role);
- document.getElementById("loginMessage").innerHTML="";
- modal.classList.remove("open");go(role==="owner"?"owner":"staff");
+
+async function realSignIn(role) {
+  const email = document.getElementById(role + "LoginEmail").value.trim();
+  const password = document.getElementById(role + "LoginPass").value;
+  const message = document.getElementById("loginMessage");
+
+  message.textContent = "Signing in...";
+
+  try {
+    const profile = await login(email, password);
+
+    const allowedRoles = {
+      owner: ["website_owner", "head_of_management"],
+      staff: ["staff"],
+    };
+
+    if (!allowedRoles[role].includes(profile.role)) {
+      await logout();
+      throw new Error("Your account does not have permission for this portal.");
+    }
+
+    message.textContent = "";
+    modal.classList.remove("open");
+
+    if (profile.role === "staff") {
+      go("staff");
+    } else {
+      go("owner");
+    }
+
+  } catch (error) {
+    message.textContent = error.message || "Unable to sign in.";
+  }
 }
-document.getElementById("ownerLoginBtn").onclick=()=>demoSignIn("owner");
+
+document.getElementById("ownerLoginBtn").onclick =
+  () => realSignIn("owner");
+
+document.getElementById("staffLoginBtn").onclick =
+  () => realSignIn("staff");
+
 document.getElementById("staffLoginBtn").onclick=()=>demoSignIn("staff");
 renderFeatured();renderDirectory();renderRanks();
 </script>
   <script src="supabase-config.js"></script>
-<script type="module" src="auth.js"></script>
 </body>
 </html>
