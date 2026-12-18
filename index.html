@@ -245,7 +245,7 @@ async function renderStaff() {
   } catch (error) {
     queue.textContent = error.message || "Unable to load business listings.";
   }
-}async function setStatus(id, status) {
+async function setStatus(id, status) {
   const profile = await getCurrentUser();
 
   if (!profile || !["website_owner", "head_of_management"].includes(profile.role)) {
