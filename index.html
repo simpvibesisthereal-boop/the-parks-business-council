@@ -267,7 +267,7 @@ async function renderStaff() {
       </div>
     `).join("");
 
-  }  } catch (error) {
+    } catch (error) {
     queue.textContent = error.message || "Unable to load business listings.";
   }
 }
