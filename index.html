@@ -265,9 +265,9 @@ async function renderStaff() {
           <button class="secondary" onclick="setStatus(${b.id}, 'Rejected')">Reject</button>
         ` : ""}
       </div>
-    `).join("");
+       `).join("");
 
-    } catch (error) {
+  } catch (error) {
     queue.textContent = error.message || "Unable to load business listings.";
   }
 }
