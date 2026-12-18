@@ -345,6 +345,23 @@ document.getElementById("staffLoginBtn").onclick =
   () => realSignIn("staff");
 
 document.getElementById("staffLoginBtn").onclick = () => realSignIn("staff");
+  document.getElementById("staffAccountForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  const message = document.getElementById("staffAccountMessage");
+  const username = document.getElementById("newStaffUsername").value.trim();
+  const password = document.getElementById("newStaffPassword").value;
+
+  message.textContent = "Creating staff account...";
+
+  try {
+    const result = await createStaffAccount(username, password);
+    message.textContent = `Staff account created successfully! Username: ${result.username}`;
+    e.target.reset();
+  } catch (error) {
+    message.textContent = error.message || "Unable to create staff account.";
+  }
+});
 renderFeatured();renderDirectory();renderRanks();
 </script>
   <script src="supabase-config.js"></script>
