@@ -271,8 +271,13 @@ async function renderStaff() {
     return;
   }
 
-  alert("Business listing updated successfully.");
+alert("Business listing updated successfully.");
   renderStaff();
+}
+
+window.setStatus = setStatus;
+
+const modal=document.getElementById("loginModal");  renderStaff();
 }const modal=document.getElementById("loginModal");
 document.getElementById("loginBtn").onclick=()=>modal.classList.add("open");
 document.getElementById("closeModal").onclick=()=>modal.classList.remove("open");
