@@ -128,7 +128,43 @@ function renderFeatured(){document.getElementById("featured").innerHTML=allBusin
 function renderDirectory(){let q=(document.getElementById("searchBusiness").value||"").toLowerCase(),cat=document.getElementById("categoryFilter").value;let list=allBusinesses().filter(b=>(b.name+" "+b.category+" "+b.desc).toLowerCase().includes(q)&&(!cat||b.category===cat));document.getElementById("directoryGrid").innerHTML=list.length?list.map(businessCard).join(""):'<div class="empty panel">No businesses match your search.</div>';}
 function renderRanks(){let names=starterRanks;document.getElementById("rankTable").innerHTML=names.map((r,i)=>`<tr><td><b>${i+1}</b></td><td>${escapeHTML(r[0])}</td><td>${escapeHTML(r[1])}</td><td><span class="pill">${r[2]}</span></td></tr>`).join("");document.getElementById("homeRanks").innerHTML=names.slice(0,5).map((r,i)=>`<div class="rank"><span class="num">${i+1}</span><strong>${escapeHTML(r[0])}</strong><span>${["✦","✧","✧","•","•"][i]}</span></div>`).join("");}
 document.getElementById("searchBusiness").addEventListener("input",renderDirectory);document.getElementById("categoryFilter").addEventListener("change",renderDirectory);
-document.getElementById("applicationForm").addEventListener("submit",e=>{e.preventDefault();let a=getApps();a.unshift({id:Date.now(),name:document.getElementById("appName").value.trim(),owner:document.getElementById("ownerName").value.trim(),category:document.getElementById("appCategory").value,contact:document.getElementById("appContact").value.trim(),description:document.getElementById("appDescription").value.trim(),plan:document.getElementById("appPlan").value.trim(),status:"Pending",date:new Date().toLocaleDateString()});saveApps(a);e.target.reset();document.getElementById("applicationMessage").innerHTML='<div class="notice">Application saved in this browser. In a live site, this would be sent securely to the bureau team.</div>';});
+document.getElementById("applicationForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  const message = document.getElementById("applicationMessage");
+  message.textContent = "Submitting application...";
+
+  try {
+    const { data: { user }, error: userError } =
+      await supabase.auth.getUser();
+
+    if (userError || !user) {
+      throw new Error("Please sign in before submitting.");
+    }
+
+    const application = {
+      applicant_id: user.id,
+      business_name: document.getElementById("appName").value.trim(),
+      owner_name: document.getElementById("ownerName").value.trim(),
+      category: document.getElementById("appCategory").value,
+      contact: document.getElementById("appContact").value.trim(),
+      description: document.getElementById("appDescription").value.trim(),
+      business_plan: document.getElementById("appPlan").value.trim()
+    };
+
+    const { error } = await supabase
+      .from("business_applications")
+      .insert(application);
+
+    if (error) throw error;
+
+    e.target.reset();
+
+    message.textContent = "Application submitted successfully!";
+  } catch (error) {
+    message.textContent = error.message || "Application submission failed.";
+  }
+});
 document.getElementById("ownerForm").addEventListener("submit",e=>{e.preventDefault();let name=document.getElementById("ownerBusiness").value.trim();let edits=getEdits();edits[name]={name,category:document.getElementById("ownerCategory").value,desc:document.getElementById("ownerTagline").value.trim(),icon:"🏬"};saveEdits(edits);document.getElementById("ownerMessage").innerHTML='<div class="notice">Listing saved locally for this demo.</div>';renderFeatured();renderDirectory();});
 function renderOwner(){let apps=getApps();document.getElementById("ownerApplications").innerHTML=apps.length?apps.map(a=>`<div class="announcement"><b>${escapeHTML(a.name)}</b><small>${escapeHTML(a.category)} · ${escapeHTML(a.date)} · <span class="pill">${escapeHTML(a.status)}</span></small></div>`).join(""):'No applications submitted in this browser yet.';}
 function renderStaff(){let apps=getApps();document.getElementById("queueCount").textContent=apps.filter(a=>a.status==="Pending").length+" pending";document.getElementById("staffQueue").innerHTML=apps.length?apps.map(a=>`<div class="announcement"><b>${escapeHTML(a.name)} <span class="pill">${escapeHTML(a.status)}</span></b><small>${escapeHTML(a.owner)} · ${escapeHTML(a.category)} · ${escapeHTML(a.contact)}</small><p>${escapeHTML(a.description)}</p><p class="muted">${escapeHTML(a.plan)}</p>${a.status==="Pending"?`<button class="secondary" onclick="setStatus(${a.id},'Approved')">Approve</button> <button class="secondary" onclick="setStatus(${a.id},'Needs Changes')">Request Changes</button>`:""}</div>`).join(""):'<div class="empty">No applications have been submitted yet.</div>';}
