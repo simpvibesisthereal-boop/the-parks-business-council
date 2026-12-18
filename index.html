@@ -201,8 +201,34 @@ document.getElementById("ownerForm").addEventListener("submit", async (e) => {
   }
 });function renderOwner(){let apps=getApps();document.getElementById("ownerApplications").innerHTML=apps.length?apps.map(a=>`<div class="announcement"><b>${escapeHTML(a.name)}</b><small>${escapeHTML(a.category)} · ${escapeHTML(a.date)} · <span class="pill">${escapeHTML(a.status)}</span></small></div>`).join(""):'No applications submitted in this browser yet.';}
 function renderStaff(){let apps=getApps();document.getElementById("queueCount").textContent=apps.filter(a=>a.status==="Pending").length+" pending";document.getElementById("staffQueue").innerHTML=apps.length?apps.map(a=>`<div class="announcement"><b>${escapeHTML(a.name)} <span class="pill">${escapeHTML(a.status)}</span></b><small>${escapeHTML(a.owner)} · ${escapeHTML(a.category)} · ${escapeHTML(a.contact)}</small><p>${escapeHTML(a.description)}</p><p class="muted">${escapeHTML(a.plan)}</p>${a.status==="Pending"?`<button class="secondary" onclick="setStatus(${a.id},'Approved')">Approve</button> <button class="secondary" onclick="setStatus(${a.id},'Needs Changes')">Request Changes</button>`:""}</div>`).join(""):'<div class="empty">No applications have been submitted yet.</div>';}
-function setStatus(id,status){let a=getApps();a=a.map(x=>x.id===id?{...x,status}:x);saveApps(a);renderStaff();renderOwner();}
-const modal=document.getElementById("loginModal");
+async function setStatus(id, status) {
+  const profile = await getCurrentUser();
+
+  if (!profile || !["website_owner", "head_of_management"].includes(profile.role)) {
+    alert("You do not have permission to approve listings.");
+    return;
+  }
+
+  const allowedStatuses = ["Approved", "Rejected"];
+
+  if (!allowedStatuses.includes(status)) {
+    alert("Invalid status.");
+    return;
+  }
+
+  const { error } = await supabase
+    .from("businesses")
+    .update({ status })
+    .eq("id", id);
+
+  if (error) {
+    alert(error.message);
+    return;
+  }
+
+  alert("Business listing updated successfully.");
+  renderStaff();
+}const modal=document.getElementById("loginModal");
 document.getElementById("loginBtn").onclick=()=>modal.classList.add("open");
 document.getElementById("closeModal").onclick=()=>modal.classList.remove("open");
 modal.addEventListener("click",e=>{if(e.target===modal)modal.classList.remove("open")});
