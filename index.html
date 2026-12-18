@@ -165,8 +165,42 @@ document.getElementById("applicationForm").addEventListener("submit", async (e) 
     message.textContent = error.message || "Application submission failed.";
   }
 });
-document.getElementById("ownerForm").addEventListener("submit",e=>{e.preventDefault();let name=document.getElementById("ownerBusiness").value.trim();let edits=getEdits();edits[name]={name,category:document.getElementById("ownerCategory").value,desc:document.getElementById("ownerTagline").value.trim(),icon:"🏬"};saveEdits(edits);document.getElementById("ownerMessage").innerHTML='<div class="notice">Listing saved locally for this demo.</div>';renderFeatured();renderDirectory();});
-function renderOwner(){let apps=getApps();document.getElementById("ownerApplications").innerHTML=apps.length?apps.map(a=>`<div class="announcement"><b>${escapeHTML(a.name)}</b><small>${escapeHTML(a.category)} · ${escapeHTML(a.date)} · <span class="pill">${escapeHTML(a.status)}</span></small></div>`).join(""):'No applications submitted in this browser yet.';}
+document.getElementById("ownerForm").addEventListener("submit", async (e) => {
+  e.preventDefault();
+
+  const message = document.getElementById("ownerMessage");
+  message.textContent = "Saving business listing...";
+
+  try {
+    const { data: { user }, error: userError } =
+      await supabase.auth.getUser();
+
+    if (userError || !user) {
+      throw new Error("Please sign in first.");
+    }
+
+    const business = {
+      owner_id: user.id,
+      name: document.getElementById("ownerBusiness").value.trim(),
+      category: document.getElementById("ownerCategory").value,
+      description: document.getElementById("ownerTagline").value.trim(),
+      icon: "🏬",
+      status: "Pending"
+    };
+
+    const { error } = await supabase
+      .from("businesses")
+      .insert(business);
+
+    if (error) throw error;
+
+    e.target.reset();
+    message.textContent = "Business listing submitted successfully! Pending approval.";
+
+  } catch (error) {
+    message.textContent = error.message || "Unable to save listing.";
+  }
+});function renderOwner(){let apps=getApps();document.getElementById("ownerApplications").innerHTML=apps.length?apps.map(a=>`<div class="announcement"><b>${escapeHTML(a.name)}</b><small>${escapeHTML(a.category)} · ${escapeHTML(a.date)} · <span class="pill">${escapeHTML(a.status)}</span></small></div>`).join(""):'No applications submitted in this browser yet.';}
 function renderStaff(){let apps=getApps();document.getElementById("queueCount").textContent=apps.filter(a=>a.status==="Pending").length+" pending";document.getElementById("staffQueue").innerHTML=apps.length?apps.map(a=>`<div class="announcement"><b>${escapeHTML(a.name)} <span class="pill">${escapeHTML(a.status)}</span></b><small>${escapeHTML(a.owner)} · ${escapeHTML(a.category)} · ${escapeHTML(a.contact)}</small><p>${escapeHTML(a.description)}</p><p class="muted">${escapeHTML(a.plan)}</p>${a.status==="Pending"?`<button class="secondary" onclick="setStatus(${a.id},'Approved')">Approve</button> <button class="secondary" onclick="setStatus(${a.id},'Needs Changes')">Request Changes</button>`:""}</div>`).join(""):'<div class="empty">No applications have been submitted yet.</div>';}
 function setStatus(id,status){let a=getApps();a=a.map(x=>x.id===id?{...x,status}:x);saveApps(a);renderStaff();renderOwner();}
 const modal=document.getElementById("loginModal");
