@@ -74,9 +74,8 @@ export async function createStaffAccount(username, password) {
     }
   );
 
-  if (error) throw error;
+   if (error) throw error;
   if (data?.error) throw new Error(data.error);
 
   return data;
 }
-
