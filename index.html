@@ -223,6 +223,7 @@ document.getElementById("ownerForm").addEventListener("submit", async (e) => {
     message.textContent = error.message || "Unable to save listing.";
   }
 });function renderOwner(){let apps=getApps();document.getElementById("ownerApplications").innerHTML=apps.length?apps.map(a=>`<div class="announcement"><b>${escapeHTML(a.name)}</b><small>${escapeHTML(a.category)} · ${escapeHTML(a.date)} · <span class="pill">${escapeHTML(a.status)}</span></small></div>`).join(""):'No applications submitted in this browser yet.';}
+
 async function renderStaff() {
   const queue = document.getElementById("staffQueue");
   const count = document.getElementById("queueCount");
@@ -244,7 +245,6 @@ async function renderStaff() {
     if (error) throw error;
 
     const pending = businesses.filter(b => b.status === "Pending");
-
     count.textContent = pending.length + " pending";
 
     if (!businesses.length) {
@@ -265,14 +265,13 @@ async function renderStaff() {
           <button class="secondary" onclick="setStatus(${b.id}, 'Rejected')">Reject</button>
         ` : ""}
       </div>
-       `).join("");
+    `).join("");
 
   } catch (error) {
     queue.textContent = error.message || "Unable to load business listings.";
   }
 }
 
-async function setStatus(id, status) {
   const profile = await getCurrentUser();
 
   if (!profile || !["website_owner", "head_of_management"].includes(profile.role)) {
